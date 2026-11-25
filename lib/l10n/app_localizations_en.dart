@@ -37,6 +37,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkError => 'No internet connection';
 
   @override
+  String serverError(int code) {
+    return 'Server error ($code)';
+  }
+
+  @override
+  String get unknownError => 'Unknown error';
+
+  @override
   String get retry => 'Retry';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nuget_packages/common/network/load_exception.dart';
 import 'package:nuget_packages/common/theme/image_sources.dart';
 import 'package:nuget_packages/l10n/app_localizations.dart';
 import '../../domain/i_package_repository.dart';
@@ -47,16 +48,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     context.read<PackageDetailCubit>().fetchPackageDetail(widget.packageId);
   }
 
-  String _formatError(BuildContext context, String message) {
-    final loc = AppLocalizations.of(context)!;
-    if (message.contains('network_error') ||
-        message.contains('NetworkException') ||
-        message.contains('SocketException')) {
-      return loc.networkError;
-    }
-    return loc.error(message);
-  }
-
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
@@ -98,11 +89,15 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   ],
                 ),
               ),
-            PackageDetailError(:final message) => Center(
+            PackageDetailError(:final exception) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(_formatError(context, message)),
+                    Text(switch (exception) {
+                      NetworkException() => loc.networkError,
+                      ServerException(:final statusCode) => loc.serverError(statusCode ?? 0),
+                      UnknownLoadException() => loc.unknownError,
+                    }),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

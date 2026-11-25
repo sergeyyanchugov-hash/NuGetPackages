@@ -146,6 +146,18 @@ abstract class AppLocalizations {
   /// **'No internet connection'**
   String get networkError;
 
+  /// No description provided for @serverError.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error ({code})'**
+  String serverError(int code);
+
+  /// No description provided for @unknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get unknownError;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

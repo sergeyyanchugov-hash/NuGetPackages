@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nuget_packages/common/network/load_exception.dart';
 import 'package:nuget_packages/common/theme/app_colors.dart';
 import 'package:nuget_packages/common/theme/image_sources.dart';
 import 'package:nuget_packages/l10n/app_localizations.dart';
@@ -47,16 +48,6 @@ class _PackageListScreenState extends State<PackageListScreen> {
 
   void _onRetry() {
     context.read<PackageListCubit>().fetchPackages(_searchController.text);
-  }
-
-  String _formatError(BuildContext context, String message) {
-    final loc = AppLocalizations.of(context)!;
-    if (message.contains('network_error') ||
-        message.contains('NetworkException') ||
-        message.contains('SocketException')) {
-      return loc.networkError;
-    }
-    return loc.error(message);
   }
 
   @override
@@ -112,11 +103,15 @@ class _PackageListScreenState extends State<PackageListScreen> {
               builder: (context, state) {
                 return switch (state) {
                   PackageListLoading() => const Center(child: CircularProgressIndicator()),
-                  PackageListError(:final message) => Center(
+                  PackageListError(:final exception) => Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(_formatError(context, message)),
+                          Text(switch (exception) {
+                            NetworkException() => loc.networkError,
+                            ServerException(:final statusCode) => loc.serverError(statusCode ?? 0),
+                            UnknownLoadException() => loc.unknownError,
+                          }),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: _onRetry,

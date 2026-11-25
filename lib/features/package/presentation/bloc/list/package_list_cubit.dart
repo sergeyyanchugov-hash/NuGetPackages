@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../../common/network/load_exception.dart';
 import '../../../domain/i_package_repository.dart';
 import 'package_list_state.dart';
 
@@ -9,7 +10,7 @@ class PackageListCubit extends Cubit<PackageListState> {
 
   PackageListCubit(this._repository) : super(PackageListLoading());
 
-  void fetchPackages([String query = '']) async {
+  Future<void> fetchPackages([String query = '']) async {
     currentQuery = query;
     if (isClosed) return;
     emit(PackageListLoading());
@@ -25,29 +26,34 @@ class PackageListCubit extends Cubit<PackageListState> {
           hasMore: packages.length >= _pageSize,
         ));
       }
+    } on LoadException catch (e) {
+      if (!isClosed && currentQuery == query) {
+        emit(PackageListError(e));
+      }
     } catch (e) {
       if (!isClosed && currentQuery == query) {
-        emit(PackageListError(e.toString()));
+        emit(PackageListError(UnknownLoadException(e.toString())));
       }
     }
   }
 
-  void loadMorePackages() async {
+  Future<void> loadMorePackages() async {
     final currentState = state;
     if (currentState is! PackageListLoaded || currentState.isLoadingMore || !currentState.hasMore) {
       return;
     }
 
+    final queryBefore = currentQuery;
     emit(currentState.copyWith(isLoadingMore: true));
 
     try {
       final nextPackages = await _repository.getPackages(
-        currentQuery,
+        queryBefore,
         skip: currentState.packages.length,
         take: _pageSize,
       );
 
-      if (isClosed) return;
+      if (isClosed || currentQuery != queryBefore) return;
 
       if (nextPackages.isEmpty) {
         emit(currentState.copyWith(hasMore: false, isLoadingMore: false));
@@ -57,19 +63,23 @@ class PackageListCubit extends Cubit<PackageListState> {
 
         emit(PackageListLoaded(
           [...currentState.packages, ...filteredNext],
-          currentQuery,
+          queryBefore,
           hasMore: nextPackages.length >= _pageSize,
           isLoadingMore: false,
         ));
       }
-    } catch (e) {
-      if (!isClosed) {
+    } on LoadException {
+      if (!isClosed && currentQuery == queryBefore) {
+        emit(currentState.copyWith(isLoadingMore: false));
+      }
+    } catch (_) {
+      if (!isClosed && currentQuery == queryBefore) {
         emit(currentState.copyWith(isLoadingMore: false));
       }
     }
   }
 
-  void clearSearch() {
-    fetchPackages('');
+  Future<void> clearSearch() async {
+    await fetchPackages('');
   }
 }

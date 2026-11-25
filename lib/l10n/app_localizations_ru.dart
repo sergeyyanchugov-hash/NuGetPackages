@@ -37,6 +37,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get networkError => 'Отсутствует подключение к сети';
 
   @override
+  String serverError(int code) {
+    return 'Ошибка сервера ($code)';
+  }
+
+  @override
+  String get unknownError => 'Неизвестная ошибка';
+
+  @override
   String get retry => 'Повторить';
 
   @override

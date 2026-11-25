@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../../common/network/load_exception.dart';
 import '../../../domain/package_model.dart';
 
 sealed class PackageListState extends Equatable {
@@ -51,10 +52,10 @@ final class PackageListEmpty extends PackageListState {
 }
 
 final class PackageListError extends PackageListState {
-  final String message;
+  final LoadException exception;
 
-  const PackageListError(this.message);
+  const PackageListError(this.exception);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [exception];
 }
