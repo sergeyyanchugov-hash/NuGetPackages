@@ -5,18 +5,21 @@ import 'package_list_state.dart';
 
 class PackageListCubit extends Cubit<PackageListState> {
   final IPackageRepository _repository;
-  String currentQuery = '';
+  int _searchRevision = 0;
+  int _nextOffset = 0;
   static const int _pageSize = 20;
 
   PackageListCubit(this._repository) : super(PackageListLoading());
 
   Future<void> fetchPackages([String query = '']) async {
-    currentQuery = query;
     if (isClosed) return;
+    final revision = ++_searchRevision;
     emit(PackageListLoading());
     try {
-      final packages = await _repository.getPackages(query, skip: 0, take: _pageSize);
-      if (isClosed || currentQuery != query) return;
+      final packages =
+          await _repository.getPackages(query, skip: 0, take: _pageSize);
+      if (isClosed || _searchRevision != revision) return;
+      _nextOffset = packages.length;
       if (packages.isEmpty) {
         emit(PackageListEmpty(query));
       } else {
@@ -27,11 +30,11 @@ class PackageListCubit extends Cubit<PackageListState> {
         ));
       }
     } on LoadException catch (e) {
-      if (!isClosed && currentQuery == query) {
+      if (!isClosed && _searchRevision == revision) {
         emit(PackageListError(e));
       }
     } catch (e) {
-      if (!isClosed && currentQuery == query) {
+      if (!isClosed && _searchRevision == revision) {
         emit(PackageListError(UnknownLoadException(e.toString())));
       }
     }
@@ -39,41 +42,42 @@ class PackageListCubit extends Cubit<PackageListState> {
 
   Future<void> loadMorePackages() async {
     final currentState = state;
-    if (currentState is! PackageListLoaded || currentState.isLoadingMore || !currentState.hasMore) {
+    if (currentState is! PackageListLoaded ||
+        currentState.isLoadingMore ||
+        !currentState.hasMore) {
       return;
     }
 
-    final queryBefore = currentQuery;
+    final revision = _searchRevision;
+    final query = currentState.query;
     emit(currentState.copyWith(isLoadingMore: true));
 
     try {
       final nextPackages = await _repository.getPackages(
-        queryBefore,
-        skip: currentState.packages.length,
+        query,
+        skip: _nextOffset,
         take: _pageSize,
       );
 
-      if (isClosed || currentQuery != queryBefore) return;
+      if (isClosed || _searchRevision != revision) return;
 
+      _nextOffset += nextPackages.length;
       if (nextPackages.isEmpty) {
         emit(currentState.copyWith(hasMore: false, isLoadingMore: false));
       } else {
         final existingIds = currentState.packages.map((p) => p.id).toSet();
-        final filteredNext = nextPackages.where((p) => !existingIds.contains(p.id)).toList();
+        final filteredNext =
+            nextPackages.where((p) => !existingIds.contains(p.id)).toList();
 
         emit(PackageListLoaded(
           [...currentState.packages, ...filteredNext],
-          queryBefore,
+          query,
           hasMore: nextPackages.length >= _pageSize,
           isLoadingMore: false,
         ));
       }
-    } on LoadException {
-      if (!isClosed && currentQuery == queryBefore) {
-        emit(currentState.copyWith(isLoadingMore: false));
-      }
     } catch (_) {
-      if (!isClosed && currentQuery == queryBefore) {
+      if (!isClosed && _searchRevision == revision) {
         emit(currentState.copyWith(isLoadingMore: false));
       }
     }

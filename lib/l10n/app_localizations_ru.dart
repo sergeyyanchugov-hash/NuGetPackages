@@ -54,9 +54,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get availableVersions => 'Доступные версии';
 
   @override
-  String get dependencies => 'Зависимости';
-
-  @override
   String showAllVersions(int count) {
     return 'Показать все ($count)';
   }

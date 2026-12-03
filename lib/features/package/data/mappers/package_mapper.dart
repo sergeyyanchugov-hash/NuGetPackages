@@ -10,7 +10,6 @@ extension PackageDtoMapper on PackageDto {
       description: description,
       iconUrl: iconUrl,
       versions: versions?.map((v) => v.toDomain()).toList().reversed.toList() ?? [],
-      dependencies: const [],
     );
   }
 }

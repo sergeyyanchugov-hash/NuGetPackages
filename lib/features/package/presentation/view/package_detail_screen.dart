@@ -40,10 +40,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     context.go('/');
   }
 
-  void _onDependencyClick(String depId) {
-    context.push('/package/$depId');
-  }
-
   void _onRetry() {
     context.read<PackageDetailCubit>().fetchPackageDetail(widget.packageId);
   }
@@ -179,18 +175,6 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                                 : loc.showAllVersions(package.versions.length),
                           ),
                         ),
-                      ],
-                      if (package.dependencies.isNotEmpty) ...[
-                        const Divider(height: 32),
-                        Text(loc.dependencies, style: Theme.of(context).textTheme.titleLarge),
-                        const SizedBox(height: 8),
-                        ...package.dependencies.map((depId) => TextButton(
-                              onPressed: () => _onDependencyClick(depId),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(depId),
-                              ),
-                            )),
                       ],
                       const SizedBox(height: 24),
                       SizedBox(

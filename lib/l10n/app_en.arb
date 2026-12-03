@@ -33,7 +33,6 @@
   "retry": "Retry",
   "backToHome": "Back to Home",
   "availableVersions": "Available Versions",
-  "dependencies": "Dependencies",
   "showAllVersions": "Show all ({count})",
   "@showAllVersions": {
     "placeholders": {

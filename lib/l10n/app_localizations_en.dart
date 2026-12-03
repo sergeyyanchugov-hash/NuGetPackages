@@ -54,9 +54,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get availableVersions => 'Available Versions';
 
   @override
-  String get dependencies => 'Dependencies';
-
-  @override
   String showAllVersions(int count) {
     return 'Show all ($count)';
   }

@@ -176,12 +176,6 @@ abstract class AppLocalizations {
   /// **'Available Versions'**
   String get availableVersions;
 
-  /// No description provided for @dependencies.
-  ///
-  /// In en, this message translates to:
-  /// **'Dependencies'**
-  String get dependencies;
-
   /// No description provided for @showAllVersions.
   ///
   /// In en, this message translates to:
