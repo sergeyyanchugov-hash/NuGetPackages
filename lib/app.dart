@@ -8,6 +8,7 @@ import 'package:nuget_packages/features/package/data/api/package_api.dart';
 import 'package:nuget_packages/features/package/data/data_sources/network_package_data_source.dart';
 import 'package:nuget_packages/l10n/app_localizations.dart';
 
+import 'common/settings/settings_storage.dart';
 import 'features/package/domain/i_package_repository.dart';
 import 'features/package/data/package_repository.dart';
 import 'features/package/presentation/bloc/theme/theme_cubit.dart';
@@ -15,7 +16,9 @@ import 'features/package/presentation/bloc/locale/locale_cubit.dart';
 import 'features/package/presentation/bloc/list/package_list_cubit.dart';
 
 class NuGetPackagesApp extends StatefulWidget {
-  const NuGetPackagesApp({Key? key}) : super(key: key);
+  final SettingsStorage settings;
+
+  const NuGetPackagesApp({super.key, required this.settings});
 
   @override
   State<NuGetPackagesApp> createState() => _NuGetPackagesAppState();
@@ -43,10 +46,10 @@ class _NuGetPackagesAppState extends State<NuGetPackagesApp> {
       child: MultiBlocProvider(
         providers: [
           BlocProvider<ThemeCubit>(
-            create: (context) => ThemeCubit(),
+            create: (context) => ThemeCubit(widget.settings),
           ),
           BlocProvider<LocaleCubit>(
-            create: (context) => LocaleCubit(),
+            create: (context) => LocaleCubit(widget.settings),
           ),
           BlocProvider<PackageListCubit>(
             create: (context) => PackageListCubit(
