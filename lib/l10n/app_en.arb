@@ -20,7 +20,26 @@
       }
     }
   },
+  "networkError": "No internet connection",
+  "serverError": "Server error ({code})",
+  "@serverError": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "unknownError": "Unknown error",
+  "retry": "Retry",
   "backToHome": "Back to Home",
   "availableVersions": "Available Versions",
-  "dependencies": "Dependencies"
+  "showAllVersions": "Show all ({count})",
+  "@showAllVersions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLessVersions": "Show less"
 }

@@ -6,7 +6,12 @@
   "resetSearch": "Сбросить поиск",
   "packageDetails": "Детали пакета",
   "error": "Ошибка: {error}",
+  "networkError": "Отсутствует подключение к сети",
+  "serverError": "Ошибка сервера ({code})",
+  "unknownError": "Неизвестная ошибка",
+  "retry": "Повторить",
   "backToHome": "Вернуться на главный экран",
   "availableVersions": "Доступные версии",
-  "dependencies": "Зависимости"
+  "showAllVersions": "Показать все ({count})",
+  "showLessVersions": "Свернуть"
 }

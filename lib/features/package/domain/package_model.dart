@@ -10,7 +10,6 @@ class PackageModel {
   final String? description;
   final String? iconUrl;
   final List<PackageVersionModel> versions;
-  final List<String> dependencies;
 
   const PackageModel({
     required this.id,
@@ -18,6 +17,5 @@ class PackageModel {
     this.description,
     this.iconUrl,
     this.versions = const [],
-    this.dependencies = const [],
   });
 }

@@ -140,6 +140,30 @@ abstract class AppLocalizations {
   /// **'Error: {error}'**
   String error(String error);
 
+  /// No description provided for @networkError.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get networkError;
+
+  /// No description provided for @serverError.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error ({code})'**
+  String serverError(int code);
+
+  /// No description provided for @unknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get unknownError;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
   /// No description provided for @backToHome.
   ///
   /// In en, this message translates to:
@@ -152,11 +176,17 @@ abstract class AppLocalizations {
   /// **'Available Versions'**
   String get availableVersions;
 
-  /// No description provided for @dependencies.
+  /// No description provided for @showAllVersions.
   ///
   /// In en, this message translates to:
-  /// **'Dependencies'**
-  String get dependencies;
+  /// **'Show all ({count})'**
+  String showAllVersions(int count);
+
+  /// No description provided for @showLessVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLessVersions;
 }
 
 class _AppLocalizationsDelegate

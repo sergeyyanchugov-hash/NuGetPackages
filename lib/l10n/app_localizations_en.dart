@@ -34,11 +34,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get networkError => 'No internet connection';
+
+  @override
+  String serverError(int code) {
+    return 'Server error ($code)';
+  }
+
+  @override
+  String get unknownError => 'Unknown error';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
   String get backToHome => 'Back to Home';
 
   @override
   String get availableVersions => 'Available Versions';
 
   @override
-  String get dependencies => 'Dependencies';
+  String showAllVersions(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get showLessVersions => 'Show less';
 }
