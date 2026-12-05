@@ -38,6 +38,9 @@
 ## Команды запуска
 
 ### Подготовка проекта
+
+Нужен Flutter SDK с Dart 3.13 или новее.
+
 - Скачивание зависимостей и генерация кода локализации/DTO:
   ```bash
   flutter pub get
@@ -71,3 +74,11 @@ flutter run -d macos
 ```
 
 Откройте каталог и добавьте пакет в избранное. После перезапуска с отключённой сетью проверьте настройки, каталог и избранное. При экспорте приложение покажет полный путь к файлу.
+
+## Скриншоты для PR
+
+- Chrome без сети — [каталог с плашкой](docs/lab-6/chrome-offline-catalog.png), [избранное](docs/lab-6/chrome-offline-favorites.png), [ошибка при пустом кэше](docs/lab-6/chrome-offline-empty.png).
+- Chrome DevTools — [ключи Local Storage](docs/lab-6/chrome-local-storage.png).
+- Адаптивная раскладка — [широкое окно](docs/lab-6/chrome-wide.png), [узкое окно](docs/lab-6/chrome-narrow.png).
+- Экспорт в Chrome — [сообщение](docs/lab-6/chrome-export.png), [файл в загрузках](docs/lab-6/chrome-downloads.png).
+- macOS — [каталог после перезапуска без сети](docs/lab-6/macos-offline-catalog.png), [избранное и путь к экспортированному файлу](docs/lab-6/macos-export.png).
