@@ -187,6 +187,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get showLessVersions;
+
+  /// No description provided for @savedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved data'**
+  String get savedData;
 }
 
 class _AppLocalizationsDelegate

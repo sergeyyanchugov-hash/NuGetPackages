@@ -41,5 +41,6 @@
       }
     }
   },
-  "showLessVersions": "Show less"
+  "showLessVersions": "Show less",
+  "savedData": "Showing saved data"
 }

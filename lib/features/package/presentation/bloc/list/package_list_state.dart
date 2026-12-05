@@ -16,12 +16,14 @@ final class PackageListLoaded extends PackageListState {
   final String query;
   final bool hasMore;
   final bool isLoadingMore;
+  final bool fromCache;
 
   const PackageListLoaded(
     this.packages,
     this.query, {
     this.hasMore = true,
     this.isLoadingMore = false,
+    this.fromCache = false,
   });
 
   PackageListLoaded copyWith({
@@ -35,20 +37,24 @@ final class PackageListLoaded extends PackageListState {
       query ?? this.query,
       hasMore: hasMore ?? this.hasMore,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      fromCache: fromCache,
     );
   }
 
   @override
-  List<Object?> get props => [packages, query, hasMore, isLoadingMore];
+  List<Object?> get props =>
+      [packages, query, hasMore, isLoadingMore, fromCache];
 }
 
 final class PackageListEmpty extends PackageListState {
   final String query;
 
-  const PackageListEmpty(this.query);
+  final bool fromCache;
+
+  const PackageListEmpty(this.query, {this.fromCache = false});
 
   @override
-  List<Object?> get props => [query];
+  List<Object?> get props => [query, fromCache];
 }
 
 final class PackageListError extends PackageListState {

@@ -20,10 +20,12 @@ class NetworkPackageDataSource implements IPackageDataSource {
     } on DioException catch (e) {
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.connectionError) {
         throw const NetworkException('network_error');
       }
-      throw ServerException(e.response?.statusCode, e.message ?? 'Server error');
+      throw ServerException(
+          e.response?.statusCode, e.message ?? 'Server error');
     } catch (e) {
       throw UnknownLoadException(e.toString());
     }
@@ -36,10 +38,12 @@ class NetworkPackageDataSource implements IPackageDataSource {
     } on DioException catch (e) {
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.connectionError) {
         throw const NetworkException('network_error');
       }
-      throw ServerException(e.response?.statusCode, e.message ?? 'Server error');
+      throw ServerException(
+          e.response?.statusCode, e.message ?? 'Server error');
     } catch (e) {
       throw UnknownLoadException(e.toString());
     }

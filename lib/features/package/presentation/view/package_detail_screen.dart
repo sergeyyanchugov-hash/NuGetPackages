@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nuget_packages/common/layout/saved_data_banner.dart';
 import 'package:nuget_packages/common/network/load_exception.dart';
 import 'package:nuget_packages/common/theme/image_sources.dart';
 import 'package:nuget_packages/l10n/app_localizations.dart';
@@ -11,7 +12,8 @@ import '../bloc/detail/package_detail_state.dart';
 class PackageDetailScreen extends StatelessWidget {
   final String packageId;
 
-  const PackageDetailScreen({Key? key, required this.packageId}) : super(key: key);
+  const PackageDetailScreen({Key? key, required this.packageId})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,8 @@ class PackageDetailScreen extends StatelessWidget {
 class PackageDetailView extends StatefulWidget {
   final String packageId;
 
-  const PackageDetailView({Key? key, required this.packageId}) : super(key: key);
+  const PackageDetailView({Key? key, required this.packageId})
+      : super(key: key);
 
   @override
   State<PackageDetailView> createState() => _PackageDetailViewState();
@@ -71,7 +74,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
       body: BlocBuilder<PackageDetailCubit, PackageDetailState>(
         builder: (context, state) {
           return switch (state) {
-            PackageDetailLoading() => const Center(child: CircularProgressIndicator()),
+            PackageDetailLoading() =>
+              const Center(child: CircularProgressIndicator()),
             PackageDetailNotFound() => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -91,7 +95,8 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   children: [
                     Text(switch (exception) {
                       NetworkException() => loc.networkError,
-                      ServerException(:final statusCode) => loc.serverError(statusCode ?? 0),
+                      ServerException(:final statusCode) =>
+                        loc.serverError(statusCode ?? 0),
                       UnknownLoadException() => loc.unknownError,
                     }),
                     const SizedBox(height: 16),
@@ -112,7 +117,7 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   ],
                 ),
               ),
-            PackageDetailLoaded(:final package) => () {
+            PackageDetailLoaded(:final package, :final fromCache) => () {
                 final displayedVersions = _showAllVersions
                     ? package.versions
                     : package.versions.take(8).toList();
@@ -123,32 +128,47 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (fromCache) ...[
+                        const SavedDataBanner(),
+                        const SizedBox(height: 16),
+                      ],
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(right: 16.0),
-                            child: ImageSources.buildPackageIcon(package.iconUrl, size: 64),
+                            child: ImageSources.buildPackageIcon(
+                                package.iconUrl,
+                                size: 64),
                           ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(package.id, style: Theme.of(context).textTheme.headlineMedium),
+                                Text(package.id,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineMedium),
                                 const SizedBox(height: 4),
-                                Text(package.version, style: Theme.of(context).textTheme.titleMedium),
+                                Text(package.version,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium),
                               ],
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      if (package.description != null && package.description!.isNotEmpty) ...[
-                        Text(package.description!, style: Theme.of(context).textTheme.bodyLarge),
+                      if (package.description != null &&
+                          package.description!.isNotEmpty) ...[
+                        Text(package.description!,
+                            style: Theme.of(context).textTheme.bodyLarge),
                         const SizedBox(height: 8),
                       ],
                       const Divider(height: 32),
-                      Text(loc.availableVersions, style: Theme.of(context).textTheme.titleLarge),
+                      Text(loc.availableVersions,
+                          style: Theme.of(context).textTheme.titleLarge),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8.0,
@@ -168,7 +188,9 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                               _showAllVersions = !_showAllVersions;
                             });
                           },
-                          icon: Icon(_showAllVersions ? Icons.expand_less : Icons.expand_more),
+                          icon: Icon(_showAllVersions
+                              ? Icons.expand_less
+                              : Icons.expand_more),
                           label: Text(
                             _showAllVersions
                                 ? loc.showLessVersions

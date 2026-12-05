@@ -60,4 +60,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get showLessVersions => 'Свернуть';
+
+  @override
+  String get savedData => 'Показаны сохранённые данные';
 }

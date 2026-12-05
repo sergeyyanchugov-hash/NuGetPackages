@@ -39,16 +39,22 @@ class _PackageRepository implements IPackageRepository {
   final requests = <Completer<List<PackageModel>>>[];
 
   @override
-  Future<List<PackageModel>> getPackages(
+  Future<PackagePage> getPackages(
     String query, {
     int skip = 0,
     int take = 20,
-  }) {
+  }) async {
     final request = Completer<List<PackageModel>>();
     requests.add(request);
-    return request.future;
+    final packages = await request.future;
+    return (
+      packages: packages,
+      fromCache: false,
+      hasMore: packages.length >= take
+    );
   }
 
   @override
-  Future<PackageModel?> getPackageDetail(String id) async => null;
+  Future<PackageDetail> getPackageDetail(String id) async =>
+      (package: null, fromCache: false);
 }

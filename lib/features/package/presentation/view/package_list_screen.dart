@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nuget_packages/common/layout/saved_data_banner.dart';
 import 'package:nuget_packages/common/network/load_exception.dart';
 import 'package:nuget_packages/common/theme/app_colors.dart';
 import 'package:nuget_packages/common/theme/image_sources.dart';
@@ -36,7 +37,8 @@ class _PackageListScreenState extends State<PackageListScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       context.read<PackageListCubit>().loadMorePackages();
     }
   }
@@ -78,11 +80,13 @@ class _PackageListScreenState extends State<PackageListScreen> {
             padding: const EdgeInsets.all(16.0),
             child: BlocBuilder<PackageListCubit, PackageListState>(
               builder: (context, state) {
-                final hasQuery = (state is PackageListLoaded && state.query.isNotEmpty) ||
-                    (state is PackageListEmpty && state.query.isNotEmpty);
+                final hasQuery =
+                    (state is PackageListLoaded && state.query.isNotEmpty) ||
+                        (state is PackageListEmpty && state.query.isNotEmpty);
                 return TextField(
                   controller: _searchController,
-                  onChanged: (val) => context.read<PackageListCubit>().fetchPackages(val),
+                  onChanged: (val) =>
+                      context.read<PackageListCubit>().fetchPackages(val),
                   decoration: InputDecoration(
                     hintText: loc.searchHint,
                     prefixIcon: const Icon(Icons.search),
@@ -101,15 +105,17 @@ class _PackageListScreenState extends State<PackageListScreen> {
           Expanded(
             child: BlocBuilder<PackageListCubit, PackageListState>(
               builder: (context, state) {
-                return switch (state) {
-                  PackageListLoading() => const Center(child: CircularProgressIndicator()),
+                final content = switch (state) {
+                  PackageListLoading() =>
+                    const Center(child: CircularProgressIndicator()),
                   PackageListError(:final exception) => Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(switch (exception) {
                             NetworkException() => loc.networkError,
-                            ServerException(:final statusCode) => loc.serverError(statusCode ?? 0),
+                            ServerException(:final statusCode) =>
+                              loc.serverError(statusCode ?? 0),
                             UnknownLoadException() => loc.unknownError,
                           }),
                           const SizedBox(height: 16),
@@ -124,9 +130,11 @@ class _PackageListScreenState extends State<PackageListScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.info, size: 64, color: AppColors.iconVariant),
+                          const Icon(Icons.info,
+                              size: 64, color: AppColors.iconVariant),
                           const SizedBox(height: 16),
-                          Text(loc.nothingFound, style: const TextStyle(fontSize: 20)),
+                          Text(loc.nothingFound,
+                              style: const TextStyle(fontSize: 20)),
                           const SizedBox(height: 8),
                           Text(loc.nothingFoundFor(query)),
                           const SizedBox(height: 24),
@@ -137,7 +145,8 @@ class _PackageListScreenState extends State<PackageListScreen> {
                         ],
                       ),
                     ),
-                  PackageListLoaded(:final packages, :final isLoadingMore) => ListView.builder(
+                  PackageListLoaded(:final packages, :final isLoadingMore) =>
+                    ListView.builder(
                       controller: _scrollController,
                       itemCount: packages.length + (isLoadingMore ? 1 : 0),
                       itemBuilder: (context, index) {
@@ -149,9 +158,13 @@ class _PackageListScreenState extends State<PackageListScreen> {
                         }
                         final pkg = packages[index];
                         return ListTile(
-                          leading: ImageSources.buildPackageIcon(pkg.iconUrl, size: 48),
+                          leading: ImageSources.buildPackageIcon(pkg.iconUrl,
+                              size: 48),
                           title: Text(pkg.id),
-                          subtitle: pkg.description != null ? Text(pkg.description!, maxLines: 2, overflow: TextOverflow.ellipsis) : null,
+                          subtitle: pkg.description != null
+                              ? Text(pkg.description!,
+                                  maxLines: 2, overflow: TextOverflow.ellipsis)
+                              : null,
                           onTap: () {
                             context.push('/package/${pkg.id}');
                           },
@@ -159,6 +172,17 @@ class _PackageListScreenState extends State<PackageListScreen> {
                       },
                     ),
                 };
+                final fromCache = switch (state) {
+                  PackageListLoaded(:final fromCache) => fromCache,
+                  PackageListEmpty(:final fromCache) => fromCache,
+                  _ => false,
+                };
+                return Column(
+                  children: [
+                    if (fromCache) const SavedDataBanner(),
+                    Expanded(child: content),
+                  ],
+                );
               },
             ),
           ),

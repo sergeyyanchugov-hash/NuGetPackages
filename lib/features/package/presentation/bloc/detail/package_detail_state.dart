@@ -14,10 +14,12 @@ final class PackageDetailLoading extends PackageDetailState {}
 final class PackageDetailLoaded extends PackageDetailState {
   final PackageModel package;
 
-  const PackageDetailLoaded(this.package);
+  final bool fromCache;
+
+  const PackageDetailLoaded(this.package, {this.fromCache = false});
 
   @override
-  List<Object?> get props => [package];
+  List<Object?> get props => [package, fromCache];
 }
 
 final class PackageDetailNotFound extends PackageDetailState {

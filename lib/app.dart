@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nuget_packages/common/navigation/app_router.dart';
 import 'package:nuget_packages/common/network/dio_client.dart';
 import 'package:nuget_packages/common/theme/app_theme.dart';
@@ -11,6 +12,7 @@ import 'package:nuget_packages/l10n/app_localizations.dart';
 import 'common/settings/settings_storage.dart';
 import 'features/package/domain/i_package_repository.dart';
 import 'features/package/data/package_repository.dart';
+import 'features/package/data/data_sources/local_package_data_source.dart';
 import 'features/package/presentation/bloc/theme/theme_cubit.dart';
 import 'features/package/presentation/bloc/locale/locale_cubit.dart';
 import 'features/package/presentation/bloc/list/package_list_cubit.dart';
@@ -36,7 +38,10 @@ class _NuGetPackagesAppState extends State<NuGetPackagesApp> {
     _dioClient = DioClient();
     _packageApi = PackageApi(_dioClient.dio);
     _dataSource = NetworkPackageDataSource(_packageApi);
-    _repository = PackageRepository(_dataSource);
+    _repository = PackageRepository(
+      _dataSource,
+      LocalPackageDataSource(SharedPreferencesAsync()),
+    );
   }
 
   @override
@@ -62,7 +67,8 @@ class _NuGetPackagesAppState extends State<NuGetPackagesApp> {
             return BlocBuilder<LocaleCubit, Locale>(
               builder: (context, locale) {
                 return MaterialApp.router(
-                  onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+                  onGenerateTitle: (context) =>
+                      AppLocalizations.of(context)!.appTitle,
                   themeMode: themeMode,
                   theme: AppTheme.lightTheme,
                   darkTheme: AppTheme.darkTheme,

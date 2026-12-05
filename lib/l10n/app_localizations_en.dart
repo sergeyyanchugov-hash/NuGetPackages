@@ -60,4 +60,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showLessVersions => 'Show less';
+
+  @override
+  String get savedData => 'Showing saved data';
 }

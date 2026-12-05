@@ -16,17 +16,18 @@ class PackageListCubit extends Cubit<PackageListState> {
     final revision = ++_searchRevision;
     emit(PackageListLoading());
     try {
-      final packages =
+      final (:packages, :fromCache, :hasMore) =
           await _repository.getPackages(query, skip: 0, take: _pageSize);
       if (isClosed || _searchRevision != revision) return;
       _nextOffset = packages.length;
       if (packages.isEmpty) {
-        emit(PackageListEmpty(query));
+        emit(PackageListEmpty(query, fromCache: fromCache));
       } else {
         emit(PackageListLoaded(
           packages,
           query,
-          hasMore: packages.length >= _pageSize,
+          hasMore: hasMore,
+          fromCache: fromCache,
         ));
       }
     } on LoadException catch (e) {
@@ -53,7 +54,8 @@ class PackageListCubit extends Cubit<PackageListState> {
     emit(currentState.copyWith(isLoadingMore: true));
 
     try {
-      final nextPackages = await _repository.getPackages(
+      final (packages: nextPackages, :fromCache, :hasMore) =
+          await _repository.getPackages(
         query,
         skip: _nextOffset,
         take: _pageSize,
@@ -72,7 +74,8 @@ class PackageListCubit extends Cubit<PackageListState> {
         emit(PackageListLoaded(
           [...currentState.packages, ...filteredNext],
           query,
-          hasMore: nextPackages.length >= _pageSize,
+          hasMore: hasMore,
+          fromCache: fromCache,
           isLoadingMore: false,
         ));
       }

@@ -13,5 +13,6 @@
   "backToHome": "Вернуться на главный экран",
   "availableVersions": "Доступные версии",
   "showAllVersions": "Показать все ({count})",
-  "showLessVersions": "Свернуть"
+  "showLessVersions": "Свернуть",
+  "savedData": "Показаны сохранённые данные"
 }

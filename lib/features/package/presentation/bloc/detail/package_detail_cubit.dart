@@ -12,10 +12,10 @@ class PackageDetailCubit extends Cubit<PackageDetailState> {
     if (isClosed) return;
     emit(PackageDetailLoading());
     try {
-      final pkg = await _repository.getPackageDetail(id);
+      final (package: pkg, :fromCache) = await _repository.getPackageDetail(id);
       if (isClosed) return;
       if (pkg != null) {
-        emit(PackageDetailLoaded(pkg));
+        emit(PackageDetailLoaded(pkg, fromCache: fromCache));
       } else {
         emit(const PackageDetailNotFound());
       }
