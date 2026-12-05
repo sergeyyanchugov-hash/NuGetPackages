@@ -54,6 +54,13 @@ class _PackageListScreenState extends State<PackageListScreen> {
     context.read<PackageListCubit>().fetchPackages(_searchController.text);
   }
 
+  String _errorMessage(AppLocalizations loc, LoadException exception) =>
+      switch (exception) {
+        NetworkException() => loc.networkError,
+        ServerException(:final statusCode) => loc.serverError(statusCode ?? 0),
+        UnknownLoadException() => loc.unknownError,
+      };
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
@@ -121,12 +128,7 @@ class _PackageListScreenState extends State<PackageListScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(switch (exception) {
-                            NetworkException() => loc.networkError,
-                            ServerException(:final statusCode) =>
-                              loc.serverError(statusCode ?? 0),
-                            UnknownLoadException() => loc.unknownError,
-                          }),
+                          Text(_errorMessage(loc, exception)),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: _onRetry,
@@ -154,15 +156,35 @@ class _PackageListScreenState extends State<PackageListScreen> {
                         ],
                       ),
                     ),
-                  PackageListLoaded(:final packages, :final isLoadingMore) =>
+                  PackageListLoaded(
+                    :final packages,
+                    :final isLoadingMore,
+                    :final paginationError,
+                  ) =>
                     ListView.builder(
                       controller: _scrollController,
-                      itemCount: packages.length + (isLoadingMore ? 1 : 0),
+                      itemCount: packages.length +
+                          (isLoadingMore || paginationError != null ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (index == packages.length) {
-                          return const Padding(
-                            padding: EdgeInsets.all(16.0),
-                            child: Center(child: CircularProgressIndicator()),
+                          return Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: paginationError == null
+                                ? const Center(
+                                    child: CircularProgressIndicator(),
+                                  )
+                                : Column(
+                                    children: [
+                                      Text(_errorMessage(loc, paginationError)),
+                                      const SizedBox(height: 8),
+                                      OutlinedButton(
+                                        onPressed: () => context
+                                            .read<PackageListCubit>()
+                                            .loadMorePackages(retry: true),
+                                        child: Text(loc.retry),
+                                      ),
+                                    ],
+                                  ),
                           );
                         }
                         final pkg = packages[index];

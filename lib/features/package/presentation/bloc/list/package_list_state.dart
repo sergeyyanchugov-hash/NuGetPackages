@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../../../../../common/network/load_exception.dart';
 import '../../../domain/package_model.dart';
 
@@ -17,6 +18,7 @@ final class PackageListLoaded extends PackageListState {
   final bool hasMore;
   final bool isLoadingMore;
   final bool fromCache;
+  final LoadException? paginationError;
 
   const PackageListLoaded(
     this.packages,
@@ -24,26 +26,33 @@ final class PackageListLoaded extends PackageListState {
     this.hasMore = true,
     this.isLoadingMore = false,
     this.fromCache = false,
+    this.paginationError,
   });
 
-  PackageListLoaded copyWith({
-    List<PackageModel>? packages,
-    String? query,
+  PackageListLoaded withPagination({
     bool? hasMore,
-    bool? isLoadingMore,
+    bool isLoadingMore = false,
+    LoadException? paginationError,
   }) {
     return PackageListLoaded(
-      packages ?? this.packages,
-      query ?? this.query,
+      packages,
+      query,
       hasMore: hasMore ?? this.hasMore,
-      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      isLoadingMore: isLoadingMore,
+      paginationError: paginationError,
       fromCache: fromCache,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [packages, query, hasMore, isLoadingMore, fromCache];
+  List<Object?> get props => [
+    packages,
+    query,
+    hasMore,
+    isLoadingMore,
+    fromCache,
+    paginationError,
+  ];
 }
 
 final class PackageListEmpty extends PackageListState {

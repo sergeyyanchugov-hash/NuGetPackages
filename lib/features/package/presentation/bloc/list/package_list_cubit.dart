@@ -41,17 +41,18 @@ class PackageListCubit extends Cubit<PackageListState> {
     }
   }
 
-  Future<void> loadMorePackages() async {
+  Future<void> loadMorePackages({bool retry = false}) async {
     final currentState = state;
     if (currentState is! PackageListLoaded ||
         currentState.isLoadingMore ||
-        !currentState.hasMore) {
+        !currentState.hasMore ||
+        (currentState.paginationError != null && !retry)) {
       return;
     }
 
     final revision = _searchRevision;
     final query = currentState.query;
-    emit(currentState.copyWith(isLoadingMore: true));
+    emit(currentState.withPagination(isLoadingMore: true));
 
     try {
       final (packages: nextPackages, :fromCache, :hasMore) =
@@ -65,7 +66,7 @@ class PackageListCubit extends Cubit<PackageListState> {
 
       _nextOffset += nextPackages.length;
       if (nextPackages.isEmpty) {
-        emit(currentState.copyWith(hasMore: false, isLoadingMore: false));
+        emit(currentState.withPagination(hasMore: false));
       } else {
         final existingIds = currentState.packages.map((p) => p.id).toSet();
         final filteredNext =
@@ -79,9 +80,12 @@ class PackageListCubit extends Cubit<PackageListState> {
           isLoadingMore: false,
         ));
       }
-    } catch (_) {
+    } catch (error) {
       if (!isClosed && _searchRevision == revision) {
-        emit(currentState.copyWith(isLoadingMore: false));
+        final exception = error is LoadException
+            ? error
+            : UnknownLoadException(error.toString());
+        emit(currentState.withPagination(paginationError: exception));
       }
     }
   }
