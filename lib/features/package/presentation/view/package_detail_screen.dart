@@ -8,6 +8,7 @@ import 'package:nuget_packages/l10n/app_localizations.dart';
 import '../../domain/i_package_repository.dart';
 import '../bloc/detail/package_detail_cubit.dart';
 import '../bloc/detail/package_detail_state.dart';
+import '../bloc/favorites/favorites_cubit.dart';
 
 class PackageDetailScreen extends StatelessWidget {
   final String packageId;
@@ -54,17 +55,37 @@ class _PackageDetailViewState extends State<PackageDetailView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(loc.packageDetails),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/');
-            }
-          },
-        ),
+        leading: BackButton(onPressed: () => context.pop()),
         actions: [
+          BlocBuilder<PackageDetailCubit, PackageDetailState>(
+            builder: (context, detail) {
+              if (detail is! PackageDetailLoaded) {
+                return const SizedBox.shrink();
+              }
+              return BlocBuilder<FavoritesCubit, FavoritesState>(
+                builder: (context, favorites) {
+                  final loaded =
+                      favorites is FavoritesLoaded ? favorites : null;
+                  final selected = loaded?.contains(detail.package.id) ?? false;
+                  return IconButton(
+                    tooltip: selected ? loc.removeFavorite : loc.addFavorite,
+                    icon: Icon(selected ? Icons.star : Icons.star_border),
+                    onPressed: loaded == null || loaded.saving
+                        ? null
+                        : () async {
+                            final saved = await context
+                                .read<FavoritesCubit>()
+                                .toggle(detail.package);
+                            if (saved || !context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(loc.favoritesSaveFailed)),
+                            );
+                          },
+                  );
+                },
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.home),
             onPressed: _onHomeClick,
@@ -100,14 +121,15 @@ class _PackageDetailViewState extends State<PackageDetailView> {
                       UnknownLoadException() => loc.unknownError,
                     }),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
                       children: [
                         ElevatedButton(
                           onPressed: _onRetry,
                           child: Text(loc.retry),
                         ),
-                        const SizedBox(width: 16),
                         ElevatedButton(
                           onPressed: _onHomeClick,
                           child: Text(loc.backToHome),

@@ -4,6 +4,7 @@ import '../../../common/network/load_exception.dart';
 import '../domain/i_package_repository.dart';
 import 'data_sources/i_local_package_data_source.dart';
 import 'data_sources/i_package_data_source.dart';
+import 'dto/stored_package_dto.dart';
 import 'mappers/package_mapper.dart';
 import 'mappers/stored_package_mapper.dart';
 
@@ -59,9 +60,20 @@ class PackageRepository implements IPackageRepository {
       await _save(() => _local.saveDetail(package.toStoredDto()));
       return (package: package, fromCache: false);
     } on NetworkException {
-      final stored = await _local.readDetail(id);
+      final stored = await _local.readDetail(id) ?? await _readFavorite(id);
       if (stored == null) rethrow;
       return (package: stored.toDomain(), fromCache: true);
+    }
+  }
+
+  Future<StoredPackageDto?> _readFavorite(String id) async {
+    try {
+      final favorites = await _local.readFavorites();
+      return favorites
+          .where((package) => package.id.toLowerCase() == id.toLowerCase())
+          .firstOrNull;
+    } catch (_) {
+      return null;
     }
   }
 

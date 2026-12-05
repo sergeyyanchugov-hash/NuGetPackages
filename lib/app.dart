@@ -12,6 +12,8 @@ import 'package:nuget_packages/l10n/app_localizations.dart';
 import 'common/settings/settings_storage.dart';
 import 'features/package/domain/i_package_repository.dart';
 import 'features/package/data/package_repository.dart';
+import 'features/package/data/favorites_repository.dart';
+import 'features/package/presentation/bloc/favorites/favorites_cubit.dart';
 import 'features/package/data/data_sources/local_package_data_source.dart';
 import 'features/package/presentation/bloc/theme/theme_cubit.dart';
 import 'features/package/presentation/bloc/locale/locale_cubit.dart';
@@ -31,6 +33,7 @@ class _NuGetPackagesAppState extends State<NuGetPackagesApp> {
   late final PackageApi _packageApi;
   late final NetworkPackageDataSource _dataSource;
   late final PackageRepository _repository;
+  late final FavoritesRepository _favorites;
 
   @override
   void initState() {
@@ -38,10 +41,9 @@ class _NuGetPackagesAppState extends State<NuGetPackagesApp> {
     _dioClient = DioClient();
     _packageApi = PackageApi(_dioClient.dio);
     _dataSource = NetworkPackageDataSource(_packageApi);
-    _repository = PackageRepository(
-      _dataSource,
-      LocalPackageDataSource(SharedPreferencesAsync()),
-    );
+    final local = LocalPackageDataSource(SharedPreferencesAsync());
+    _repository = PackageRepository(_dataSource, local);
+    _favorites = FavoritesRepository(local);
   }
 
   @override
@@ -55,6 +57,9 @@ class _NuGetPackagesAppState extends State<NuGetPackagesApp> {
           ),
           BlocProvider<LocaleCubit>(
             create: (context) => LocaleCubit(widget.settings),
+          ),
+          BlocProvider<FavoritesCubit>(
+            create: (context) => FavoritesCubit(_favorites)..load(),
           ),
           BlocProvider<PackageListCubit>(
             create: (context) => PackageListCubit(

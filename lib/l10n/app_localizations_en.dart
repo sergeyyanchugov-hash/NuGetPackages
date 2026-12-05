@@ -63,4 +63,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedData => 'Showing saved data';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get favoritesEmpty => 'No favorite packages yet';
+
+  @override
+  String get favoritesLoadFailed => 'Could not load favorites';
+
+  @override
+  String get favoritesSaveFailed => 'Could not update favorites';
+
+  @override
+  String get selectPackage => 'Select a package';
+
+  @override
+  String get addFavorite => 'Add to favorites';
+
+  @override
+  String get removeFavorite => 'Remove from favorites';
+
+  @override
+  String get exportFavorites => 'Export favorites';
+
+  @override
+  String exportSaved(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String exportDownloaded(String filename) {
+    return 'Download started: $filename';
+  }
+
+  @override
+  String get exportUnsupported => 'File export is unavailable on this platform';
+
+  @override
+  String get exportFailed => 'Could not export favorites';
+
+  @override
+  String get changeTheme => 'Change theme';
+
+  @override
+  String get changeLanguage => 'Change language';
 }

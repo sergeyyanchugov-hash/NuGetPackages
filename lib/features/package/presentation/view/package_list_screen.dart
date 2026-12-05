@@ -4,15 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:nuget_packages/common/layout/saved_data_banner.dart';
 import 'package:nuget_packages/common/network/load_exception.dart';
 import 'package:nuget_packages/common/theme/app_colors.dart';
-import 'package:nuget_packages/common/theme/image_sources.dart';
 import 'package:nuget_packages/l10n/app_localizations.dart';
 import '../bloc/list/package_list_cubit.dart';
 import '../bloc/list/package_list_state.dart';
 import '../bloc/theme/theme_cubit.dart';
 import '../bloc/locale/locale_cubit.dart';
+import 'package_tile.dart';
 
 class PackageListScreen extends StatefulWidget {
-  const PackageListScreen({Key? key}) : super(key: key);
+  final String? selectedPackageId;
+
+  const PackageListScreen({super.key, this.selectedPackageId});
 
   @override
   State<PackageListScreen> createState() => _PackageListScreenState();
@@ -26,7 +28,7 @@ class _PackageListScreenState extends State<PackageListScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    context.read<PackageListCubit>().fetchPackages("");
+    context.read<PackageListCubit>().fetchPackages();
   }
 
   @override
@@ -61,12 +63,19 @@ class _PackageListScreenState extends State<PackageListScreen> {
         title: Text(loc.appTitle),
         actions: [
           IconButton(
+            tooltip: loc.favorites,
+            icon: const Icon(Icons.star_outline),
+            onPressed: () => context.go('/favorites'),
+          ),
+          IconButton(
+            tooltip: loc.changeLanguage,
             icon: const Icon(Icons.language),
             onPressed: () {
               context.read<LocaleCubit>().toggleLocale();
             },
           ),
           IconButton(
+            tooltip: loc.changeTheme,
             icon: const Icon(Icons.brightness_6),
             onPressed: () {
               context.read<ThemeCubit>().toggleTheme();
@@ -157,17 +166,13 @@ class _PackageListScreenState extends State<PackageListScreen> {
                           );
                         }
                         final pkg = packages[index];
-                        return ListTile(
-                          leading: ImageSources.buildPackageIcon(pkg.iconUrl,
-                              size: 48),
-                          title: Text(pkg.id),
-                          subtitle: pkg.description != null
-                              ? Text(pkg.description!,
-                                  maxLines: 2, overflow: TextOverflow.ellipsis)
-                              : null,
-                          onTap: () {
-                            context.push('/package/${pkg.id}');
-                          },
+                        return PackageTile(
+                          package: pkg,
+                          selected: widget.selectedPackageId == pkg.id,
+                          onTap: () => context.goNamed(
+                            'catalog-package',
+                            pathParameters: {'id': pkg.id},
+                          ),
                         );
                       },
                     ),

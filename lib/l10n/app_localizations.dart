@@ -193,6 +193,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Showing saved data'**
   String get savedData;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite packages yet'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoritesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load favorites'**
+  String get favoritesLoadFailed;
+
+  /// No description provided for @favoritesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update favorites'**
+  String get favoritesSaveFailed;
+
+  /// No description provided for @selectPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a package'**
+  String get selectPackage;
+
+  /// No description provided for @addFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addFavorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFavorite;
+
+  /// No description provided for @exportFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Export favorites'**
+  String get exportFavorites;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String exportSaved(String path);
+
+  /// No description provided for @exportDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Download started: {filename}'**
+  String exportDownloaded(String filename);
+
+  /// No description provided for @exportUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'File export is unavailable on this platform'**
+  String get exportUnsupported;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export favorites'**
+  String get exportFailed;
+
+  /// No description provided for @changeTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Change theme'**
+  String get changeTheme;
+
+  /// No description provided for @changeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change language'**
+  String get changeLanguage;
 }
 
 class _AppLocalizationsDelegate

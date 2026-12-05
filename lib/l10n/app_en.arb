@@ -42,5 +42,33 @@
     }
   },
   "showLessVersions": "Show less",
-  "savedData": "Showing saved data"
+  "savedData": "Showing saved data",
+  "favorites": "Favorites",
+  "favoritesEmpty": "No favorite packages yet",
+  "favoritesLoadFailed": "Could not load favorites",
+  "favoritesSaveFailed": "Could not update favorites",
+  "selectPackage": "Select a package",
+  "addFavorite": "Add to favorites",
+  "removeFavorite": "Remove from favorites",
+  "exportFavorites": "Export favorites",
+  "exportSaved": "Saved to {path}",
+  "exportDownloaded": "Download started: {filename}",
+  "exportUnsupported": "File export is unavailable on this platform",
+  "exportFailed": "Could not export favorites",
+  "changeTheme": "Change theme",
+  "changeLanguage": "Change language",
+  "@exportSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportDownloaded": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  }
 }
