@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ThemeCubit extends Cubit<ThemeMode> {
-  ThemeCubit() : super(ThemeMode.system);
+import '../../../../../common/settings/settings_storage.dart';
 
-  void toggleTheme() {
-    if (state == ThemeMode.light) {
-      emit(ThemeMode.dark);
-    } else if (state == ThemeMode.dark) {
-      emit(ThemeMode.light);
-    } else {
-      emit(ThemeMode.dark);
-    }
+class ThemeCubit extends Cubit<ThemeMode> {
+  final SettingsStorage _settings;
+
+  ThemeCubit(this._settings) : super(_settings.theme);
+
+  Future<void> toggleTheme() async {
+    final mode = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    emit(mode);
+    await _settings.saveTheme(mode);
   }
 }

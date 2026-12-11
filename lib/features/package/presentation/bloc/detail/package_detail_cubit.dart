@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../../common/network/load_exception.dart';
 import '../../../domain/i_package_repository.dart';
 import 'package_detail_state.dart';
 
@@ -7,20 +8,24 @@ class PackageDetailCubit extends Cubit<PackageDetailState> {
 
   PackageDetailCubit(this._repository) : super(PackageDetailLoading());
 
-  void fetchPackageDetail(String id) async {
+  Future<void> fetchPackageDetail(String id) async {
     if (isClosed) return;
     emit(PackageDetailLoading());
     try {
-      final pkg = await _repository.getPackageDetail(id);
+      final (package: pkg, :fromCache) = await _repository.getPackageDetail(id);
       if (isClosed) return;
       if (pkg != null) {
-        emit(PackageDetailLoaded(pkg));
+        emit(PackageDetailLoaded(pkg, fromCache: fromCache));
       } else {
         emit(const PackageDetailNotFound());
       }
+    } on LoadException catch (e) {
+      if (!isClosed) {
+        emit(PackageDetailError(e));
+      }
     } catch (e) {
       if (!isClosed) {
-        emit(PackageDetailError(e.toString()));
+        emit(PackageDetailError(UnknownLoadException(e.toString())));
       }
     }
   }

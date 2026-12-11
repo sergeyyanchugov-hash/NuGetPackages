@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../../common/network/load_exception.dart';
 import '../../../domain/package_model.dart';
 
 sealed class PackageDetailState extends Equatable {
@@ -13,10 +14,12 @@ final class PackageDetailLoading extends PackageDetailState {}
 final class PackageDetailLoaded extends PackageDetailState {
   final PackageModel package;
 
-  const PackageDetailLoaded(this.package);
+  final bool fromCache;
+
+  const PackageDetailLoaded(this.package, {this.fromCache = false});
 
   @override
-  List<Object?> get props => [package];
+  List<Object?> get props => [package, fromCache];
 }
 
 final class PackageDetailNotFound extends PackageDetailState {
@@ -24,10 +27,10 @@ final class PackageDetailNotFound extends PackageDetailState {
 }
 
 final class PackageDetailError extends PackageDetailState {
-  final String message;
+  final LoadException exception;
 
-  const PackageDetailError(this.message);
+  const PackageDetailError(this.exception);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [exception];
 }
